@@ -1,29 +1,29 @@
-.SILENT:                                                                              
+.SILENT:
 
 define HEADER
-                                                                       
-   @@@@@@@@*#                                                              
-  @@@# @@@@@@@ @@@@%                                                    
-   @@@.@@@@@@@@@@@@@@@@@@*       &&&&&&&.                                
-     ,@@@@@@@@        @@@@@@&&&&&&&&&&&&&&&&                            
-       *@@@@@@@          &&&&&&&&&@&&&&&&&&&&&&                         
-          @@@@@@@      &&&&&&&&@@@@@@@@&&&&&&&&&&       @@@@@@       
-             /@@@@@   &&&&&&@@@@@@@@@@@@@@&&&&  &&&   @@@@@@@@@@     
-                 @@@@@@&&&&@@@@@@@@@@@@@@@@@@     &&  @@@@@@@@@@     
-                    @@&@@@&&@@@@@@@@@@@@@@@@@      && @@@@@@@@@@     
-                     &&&@@@@@@&@@@@@@@@@@@@@@@    &&&   @@@@@@.      
-                      &&&&&@@@@@@&&@@@@@@@@@@@@@&&&&&               
-                      &&&&&&&@@@@@@@@@@@@@@@@@@&&&&&&@@@                
-                       (&&&&&&&@@@@&@@@@@@@@@@&&&&&& #@@@@@.            
-                         &&&&&&&&&@@@@@&&@@@&&&&&&&     @@@@@@/         
-                           &&&&&&&&@@@@@@@@@&&&&&         @@@@@@@       
-                              &&&&&&&&&&&&@@@@@@@@@        @@@@@@@@,    
+
+   @@@@@@@@*#
+  @@@# @@@@@@@ @@@@%
+   @@@.@@@@@@@@@@@@@@@@@@*       &&&&&&&.
+     ,@@@@@@@@        @@@@@@&&&&&&&&&&&&&&&&
+       *@@@@@@@          &&&&&&&&&@&&&&&&&&&&&&
+          @@@@@@@      &&&&&&&&@@@@@@@@&&&&&&&&&&       @@@@@@
+             /@@@@@   &&&&&&@@@@@@@@@@@@@@&&&&  &&&   @@@@@@@@@@
+                 @@@@@@&&&&@@@@@@@@@@@@@@@@@@     &&  @@@@@@@@@@
+                    @@&@@@&&@@@@@@@@@@@@@@@@@      && @@@@@@@@@@
+                     &&&@@@@@@&@@@@@@@@@@@@@@@    &&&   @@@@@@.
+                      &&&&&@@@@@@&&@@@@@@@@@@@@@&&&&&
+                      &&&&&&&@@@@@@@@@@@@@@@@@@&&&&&&@@@
+                       (&&&&&&&@@@@&@@@@@@@@@@&&&&&& #@@@@@.
+                         &&&&&&&&&@@@@@&&@@@&&&&&&&     @@@@@@/
+                           &&&&&&&&@@@@@@@@@&&&&&         @@@@@@@
+                              &&&&&&&&&&&&@@@@@@@@@        @@@@@@@@,
                                    &&&&&&&,     @@@@@@@@@@@@@@@@@@@@@@
                                                         &@@@@ @@@@@@@.
 
-                                            
-                            Enceladus project                                                               
-                                                                                
+
+                            Enceladus project
+
 endef
 export HEADER
 
@@ -45,7 +45,7 @@ EE_BIN_PKD = $(BINDIR)enceladus_pkd.elf
 
 EE_LIBS = -L$(PS2SDK)/ports/lib -L$(PS2DEV)/gsKit/lib/ -Lmodules/ds34bt/ee/ -Lmodules/ds34usb/ee/ \
 	-lpatches -lfileXio -lpad -ldebug -llua -lmath3d -ljpeg -lfreetype -lgskit_toolkit -lgskit -ldmakit \
-	-lpng -lz -lmc -laudsrv -lelf-loader -lds34bt -lds34usb
+	-lpng -lz -lmc -laudsrv -lelf-loader -lds34bt -lds34usb -liopreboot
 
 EE_INCS += -I$(PS2DEV)/gsKit/include -I$(PS2SDK)/ports/include -I$(PS2SDK)/ports/include/freetype2 -I$(PS2SDK)/ports/include/zlib
 
@@ -70,16 +70,16 @@ EXT_LIBS = modules/ds34usb/ee/libds34usb.a modules/ds34bt/ee/libds34bt.a
 
 APP_CORE = main.o system.o pad.o graphics.o render.o \
 		   calc_3d.o gsKit3d_sup.o atlas.o fntsys.o md5.o \
-		   sound.o
+		   sound.o ioprp.o secrsif_mechaemu.o
 
 LUA_LIBS =	player.o sound.o controls.o \
 			timer.o Screen.o graphics.o \
-			system.o Render.o
+			system.o Render.o mechaemu.o mcserv_special_rpc.o
 
 IOP_MODULES = iomanX.o fileXio.o \
 			  sio2man.o mcman.o mcserv.o padman.o libsd.o \
 			  usbd.o audsrv.o bdm.o bdmfs_fatfs.o \
-			  usbmass_bd.o cdfs.o ds34bt.o ds34usb.o
+			  usbmass_bd.o cdfs.o ds34bt.o ds34usb.o secrsif.o mcserv_special.o
 
 EMBEDDED_RSC = boot.o
 
@@ -110,11 +110,14 @@ all: $(EXT_LIBS) $(EE_BIN)
 	$(EE_STRIP) $(EE_BIN)
 
 	ps2-packer $(EE_BIN) $(EE_BIN_PKD) > /dev/null
-	
+
 #--------------------- Embedded ressources ------------------------#
 
 $(EE_ASM_DIR)boot.c: etc/boot.lua | $(EE_ASM_DIR)
 	$(BIN2S) $< $@ bootString
+
+$(EE_ASM_DIR)ioprp.c: iop/IOPRP.IMG | $(EE_ASM_DIR)
+	$(BIN2S) $< $@ ioprp_img
 
 # Images
 EMBED/%.s: EMBED/%.png
@@ -123,7 +126,7 @@ EMBED/%.s: EMBED/%.png
 
 
 #-------------------- Embedded IOP Modules ------------------------#
-vpath %.irx embed/iop/
+vpath %.irx iop/
 vpath %.irx modules/ds34bt/iop/
 vpath %.irx modules/ds34usb/iop/
 vpath %.irx $(PS2SDK)/iop/irx/
@@ -175,7 +178,7 @@ intellisense:
 	etc/update_lua_globals.sh
 
 reset:
-	ps2client -h $(PS2LINK_IP) reset   
+	ps2client -h $(PS2LINK_IP) reset
 
 $(EE_OBJS_DIR)%.o: $(EE_SRC_DIR)%.c | $(EE_OBJS_DIR)
 	@echo "  - $@"

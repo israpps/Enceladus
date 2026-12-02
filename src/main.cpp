@@ -25,6 +25,9 @@
 #include <fileXio_rpc.h>
 #include <fileio.h>
 
+#include <iopcontrol_special.h>
+#include "secrsif_mechaemu.h"
+
 extern "C"{
 #include <libds34bt.h>
 #include <libds34usb.h>
@@ -52,6 +55,8 @@ IMPORT_BIN2C(usbmass_bd_irx);
 IMPORT_BIN2C(audsrv_irx);
 IMPORT_BIN2C(ds34usb_irx);
 IMPORT_BIN2C(ds34bt_irx);
+IMPORT_BIN2C(secrsif_irx);
+IMPORT_BIN2C(ioprp_img);
 
 #ifdef POWERPC_UART
 IMPORT_BIN2C(ppctty_irx);
@@ -97,13 +102,12 @@ int main(int argc, char * argv[])
 {
     int ID, RET;
     const char * errMsg;
-
-    #ifdef RESET_IOP  
+ 
     SifInitRpc(0);
-    while (!SifIopReset("", 0)){};
+    // while (!SifIopReset("", 0)){};
+    while (!SifIopRebootBuffer(ioprp_img, size_ioprp_img)){};
     while (!SifIopSync()){};
     SifInitRpc(0);
-    #endif
     
     // install sbv patch fix
     printf("Installing SBV Patches...\n");
@@ -153,6 +157,8 @@ int main(int argc, char * argv[])
     LOAD_IRX_NARG(usbmass_bd_irx);
     
     LOAD_IRX_NARG(cdfs_irx);
+    LOAD_IRX_NARG(secrsif_irx);
+    mechaemu_init();
     sceCdInit(SCECdINoD);
     
 

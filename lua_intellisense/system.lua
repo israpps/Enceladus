@@ -15,6 +15,7 @@ IOP = {}
 --- Checks for file existence
 function doesFileExist(F) end
 
+
 --- Opens file for further operations
 ---@param path string path to file
 ---@param openmode integer can be a combination of the following: `O_RDONLY`, `O_WRONLY`, `O_CREAT`, `O_TRUNC`, `O_RDWR`

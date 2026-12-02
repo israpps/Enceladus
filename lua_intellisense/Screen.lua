@@ -64,7 +64,7 @@ Z16=2;
 Z16S=0x0A;
 
 --- Changes the Screen mode, the last two params are optional, **dont use them unless interested in 3D**
---- @param mode VideoMode video mode to be used, if not sure, chose PAL or NTSC depending on console region
+---@param mode VideoMode video mode to be used, if not sure, chose PAL or NTSC depending on console region
 ---@param width integer  width  of the image buffer
 ---@param height integer height of the image buffer
 ---@param colormode ColorMode
@@ -77,6 +77,7 @@ Z16S=0x0A;
 ---@see Interlace
 ---@see Field
 ---@see ColorModeZbuffer
+---@overload fun(mode:integer, width:integer, height:integer, colormode:integer, interlace:integer, field:integer):
 function Screen.setMode(mode, width, height, colormode, interlace, field, zbuffering, zbuf_colormode) end
 
 --- returns a lua table containing the current video configuration
