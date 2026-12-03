@@ -1,4 +1,5 @@
 
+
 .vscode/launch.json
 *.ttf
 *.bak
@@ -36,3 +37,5 @@ bin/System/noindex.lua
 
 obj/
 asm/
+
+!bin/aclauncher/**
