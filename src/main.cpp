@@ -65,20 +65,20 @@ void initMC(void)
    // mc variables
    int mc_Type, mc_Free, mc_Format;
 
-   
+
    printf("initMC: Initializing Memory Card\n");
 
    ret = mcInit(MC_TYPE_XMC);
-   
+
    if( ret < 0 ) {
 	printf("initMC: failed to initialize memcard server.\n");
    } else {
        printf("initMC: memcard server started successfully.\n");
    }
-   
+
    // Since this is the first call, -1 should be returned.
    // makes me sure that next ones will work !
-   mcGetInfo(0, 0, &mc_Type, &mc_Free, &mc_Format); 
+   mcGetInfo(0, 0, &mc_Type, &mc_Free, &mc_Format);
    mcSync(MC_WAIT, NULL, &ret);
 }
 
@@ -98,36 +98,13 @@ int main(int argc, char * argv[])
     int ID, RET;
     const char * errMsg;
 
-    #ifdef RESET_IOP  
-    SifInitRpc(0);
-    while (!SifIopReset("", 0)){};
-    while (!SifIopSync()){};
-    SifInitRpc(0);
-    #endif
-    
     // install sbv patch fix
     printf("Installing SBV Patches...\n");
-    sbv_patch_enable_lmb();
-    sbv_patch_disable_prefix_check();
-    sbv_patch_fileio();
+    //sbv_patch_fileio(); // arcade fileIO will make out program hang, dont waste space patching something that we dont wanna use and does not need patching
 #ifdef POWERPC_UART
 	LOAD_IRX_NARG(ppctty_irx);
 #endif
 
-#ifdef DONT_LOAD_FILEXIO_ON_HOST_DEVICE
-	DIR *directorytoverify;
-	directorytoverify = opendir("host:.");
-	if (directorytoverify==NULL) {
-#endif
-		LOAD_IRX_NARG(iomanX_irx);
-		LOAD_IRX_NARG(fileXio_irx);
-		fileXioInit();
-        if (ID > 0 && RET != 1) HAVE_FILEXIO = 1;
-#ifdef DONT_LOAD_FILEXIO_ON_HOST_DEVICE
-		closedir(directorytoverify);
-	}
-#endif
-  
     LOAD_IRX_NARG(sio2man_irx);
     LOAD_IRX_NARG(mcman_irx);
     LOAD_IRX_NARG(mcserv_irx);
@@ -138,7 +115,7 @@ int main(int argc, char * argv[])
     LOAD_IRX_NARG(libsd_irx);
     LOAD_IRX_NARG(audsrv_irx);
 
-    // load USB modules    
+    // load USB modules
     LOAD_IRX_NARG(usbd_irx);
 
     int ds3pads = 1;
@@ -151,10 +128,10 @@ int main(int argc, char * argv[])
     LOAD_IRX_NARG(bdm_irx);
     LOAD_IRX_NARG(bdmfs_fatfs_irx);
     LOAD_IRX_NARG(usbmass_bd_irx);
-    
+
     LOAD_IRX_NARG(cdfs_irx);
     sceCdInit(SCECdINoD);
-    
+
 
     //waitUntilDeviceIsReady by fjtrujy
 
@@ -170,11 +147,11 @@ int main(int argc, char * argv[])
 
         retries--;
     }
-	
-	
+
+
 	// Lua init
 	// init internals library
-    
+
     // graphics (gsKit)
     initGraphics();
 
@@ -185,16 +162,16 @@ int main(int argc, char * argv[])
 
     printf("boot path : %s\n", boot_path);
     dbgprintf("boot path : %s\n", boot_path);
-    
+
     while (1)
     {
-    
+
         // if no parameters are specified, use the default boot
         if (argc < 2) {
-            errMsg = runScript(bootString, true); 
+            errMsg = runScript(bootString, true);
         } else {
             errMsg = runScript(argv[1], false);
-        }   
+        }
 
         init_scr();
 
@@ -219,3 +196,22 @@ int main(int argc, char * argv[])
 	return 0;
 }
 
+
+extern "C" void _ps2sdk_memory_init() {
+    int ID, RET;
+#ifdef RESET_IOP
+    SifInitRpc(0);
+    while (!SifIopReset("", 0)){};
+    while (!SifIopSync()){};
+    SifInitRpc(0);
+#endif
+    SifLoadStartModule("rom0:CDVDFSV", 0, NULL, NULL); // arcade IOPBTCONF skips this, sony forbid its use on games it seems
+    sbv_patch_enable_lmb();
+    sbv_patch_disable_prefix_check();
+
+		LOAD_IRX_NARG(iomanX_irx);
+		LOAD_IRX_NARG(fileXio_irx); // filexio to dodge incompatible arcade FILEIO
+		fileXioInit();
+        if (ID > 0 && RET != 1) HAVE_FILEXIO = 1;
+
+}
