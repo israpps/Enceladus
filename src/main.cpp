@@ -40,7 +40,7 @@ extern unsigned int size_bootString;
 IMPORT_BIN2C(iomanX_irx);
 IMPORT_BIN2C(fileXio_irx);
 IMPORT_BIN2C(sio2man_irx);
-IMPORT_BIN2C(mcman_irx);
+IMPORT_BIN2C(dongleman_irx);
 IMPORT_BIN2C(mcserv_irx);
 IMPORT_BIN2C(padman_irx);
 IMPORT_BIN2C(libsd_irx);
@@ -106,7 +106,8 @@ int main(int argc, char * argv[])
 #endif
 
     LOAD_IRX_NARG(sio2man_irx);
-    LOAD_IRX_NARG(mcman_irx);
+    LOAD_IRX_NARG(dongleman_irx);
+    SifLoadStartModule("rom0:DAEMON", 0, NULL, NULL);
     LOAD_IRX_NARG(mcserv_irx);
     printf("Initialize mcserv\n");
     initMC();
